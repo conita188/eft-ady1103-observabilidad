@@ -1,0 +1,36 @@
+# ============================================================================
+# Configuracion de Prometheus - Plataforma Trading Fintech
+# ============================================================================
+global:
+  # Intervalo de 5s necesario en Fintech para detectar picos de latencia
+  # y saturacion antes de incumplir el SLA de 99.9%
+  scrape_interval: 5s
+  evaluation_interval: 5s
+  external_labels:
+    environment: 'production'
+    sector: 'fintech'
+
+scrape_configs:
+  # 1. Automonitoreo del servidor Prometheus
+  - job_name: 'prometheus-server'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          component: 'observability-core'
+
+  # 2. Metricas de infraestructura de la instancia EC2 (CPU, Memoria, I/O)
+  - job_name: 'ec2-infrastructure'
+    static_configs:
+      - targets: ['node-exporter:9100']
+        labels:
+          instance_role: 'trading-engine-host'
+
+  # 3. Telemetria transaccional y KPIs de negocio de la API Fintech (app.py)
+  - job_name: 'fintech-trading-api'
+    metrics_path: '/metrics'
+    scrape_timeout: 4s
+    static_configs:
+      - targets: ['host.docker.internal:5000']
+        labels:
+          service: 'order-execution-api'
+          rubro: 'fintech'

@@ -1,0 +1,27 @@
+# ============================================================================
+# CONSULTAS PROMQL OPTIMIZADAS - DETECCION DE FALLAS FINTECH (SLA 99.9%)
+# ============================================================================
+
+# 1. Tasa de Disponibilidad HTTP (SLI vs SLA 99.9%)
+# Calcula el porcentaje de peticiones exitosas (no-5xx) en ventana movil de 1m.
+# Alerta critica si cae bajo 99.9% (incumplimiento directo de contrato Fintech).
+(
+  sum(rate(http_requests_total{status_code!~"5.."}[1m]))
+  /
+  sum(rate(http_requests_total[1m]))
+) * 100
+
+# 2. Latencia Percentil 95 (p95) de Ejecucion de Ordenes por Endpoint
+# Usa histogram_quantile sobre buckets para aislar degradacion en /api/process
+# y /api/confirm antes de que generen timeouts masivos (umbral critico > 0.8s).
+histogram_quantile(
+  0.95,
+  sum by (le, endpoint) (rate(http_request_duration_seconds_bucket[1m]))
+)
+
+# 3. Saturacion de Infraestructura y Cuello de Botella en Cola de Ordenes
+# Correlaciona el porcentaje de pool de conexiones BD activo con la tasa de
+# acumulacion de mensajes en Kafka (identifica bloqueo de motor de cruce).
+max(db_connection_pool_active)
+and
+rate(kafka_consumer_group_lag[1m]) > 0

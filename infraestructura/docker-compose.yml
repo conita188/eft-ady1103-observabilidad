@@ -1,0 +1,64 @@
+# ============================================================================
+# Stack de Observabilidad Open Source - Caso Fintech (Sector 3)
+# Orquesta Prometheus, Node Exporter y Grafana para telemetria en tiempo real
+# ============================================================================
+services:
+  # Agente de metricas de sistema operativo (CPU, RAM, Disco, Red de la EC2)
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: fintech-node-exporter
+    restart: unless-stopped
+    # Monta el sistema de archivos raiz del host en modo solo lectura
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+    ports:
+      - "9100:9100"
+
+  # Motor de recoleccion y almacenamiento de series de tiempo (TSDB)
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: fintech-prometheus
+    restart: unless-stopped
+    # Permite que el contenedor alcance la API Python que corre en el host (puerto 5000)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Inyecta la configuracion de targets y tiempos de scraping
+      - ../prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      # Retencion configurada a 15 dias para controlar crecimiento en disco EBS
+      - '--storage.tsdb.retention.time=15d'
+    ports:
+      - "9090:9090"
+    depends_on:
+      - node-exporter
+
+  # Plataforma de visualizacion ejecutiva y tecnica con semaforizacion SLA/SLO
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: fintech-grafana
+    restart: unless-stopped
+    environment:
+      # Credenciales administrativas iniciales del tablero
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=FintechSRE2026!
+      # Permite refresco rapido (5s) para capturar picos SEV-1 en vivo
+      - GF_DASHBOARDS_MIN_REFRESH_INTERVAL=5s
+    volumes:
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus_data:
+  grafana_data:
