@@ -266,12 +266,12 @@ eft-ady1103-observabilidad/
     │   └── cloudwatch_metric_filter.png
     ├── alarmas_sns/
     │   ├── cloudwatch_alarma_in_alarm.png
-    │   ├── sns_notificacion_soporte_limpia.png
-    │   └── cloudwatch_alarm_tags_limpia.png
+    │   ├── sns_notificacion_cloudwatch.png
+    │   └── sns_confirmacion_correo.png
     └── finops_tags/
-        ├── tags_ec2.png
+        ├── tags_instancia.png
         ├── tags_ebs.png
-        ├── tags_log_group.png
+        ├── tags_grupo_De_logs.png
         └── tags_sns.png
 ```
 
@@ -315,13 +315,13 @@ eft-ady1103-observabilidad/
 - **Alarma `Alarma-SEV1-Errores-Fintech` en estado `In alarm` (`~83 KB`):**
   ![Alarma CloudWatch In alarm](evidencias/alarmas_sns/cloudwatch_alarma_in_alarm.png)
 - **Notificación directa AWS SNS recibida por soporte (`OK -> ALARM`, `02:10:59 UTC`, ID redactado):**
-  ![Notificación SNS soporte limpia](evidencias/alarmas_sns/sns_notificacion_soporte_limpia.png)
+  ![Notificación SNS soporte limpia](evidencias/alarmas_sns/sns_notificacion_cloudwatch.png)
 - **Tags (`4`) y propagación a SNS habilitada en `Alarma-SEV1-Errores-Fintech`:**
-  ![Tags en Alarma CloudWatch](evidencias/alarmas_sns/cloudwatch_alarm_tags_limpia.png)
+  ![Tags en Alarma CloudWatch](evidencias/alarmas_sns/sns_confirmacion_correo.png)
 - **Etiquetado FinOps en EC2 (`fintech-server-conny`), EBS (`vol-03eddd66e5d21ed8d`, `8 GiB gp3`), Log Group (`/eft/fintech/transactions`) y SNS (`fintech-sre-alerts`):**
-  ![Tags EC2](evidencias/finops_tags/tags_ec2.png)
+  ![Tags EC2](evidencias/finops_tags/tags_instancia.png)
   ![Tags EBS](evidencias/finops_tags/tags_ebs.png)
-  ![Tags Log Group](evidencias/finops_tags/tags_log_group.png)
+  ![Tags Log Group](evidencias/finops_tags/tags_grupo_De_logs.png)
   ![Tags SNS](evidencias/finops_tags/tags_sns.png)
 
 ---
