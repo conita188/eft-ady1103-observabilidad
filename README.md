@@ -380,7 +380,7 @@ Se consultó la métrica histórica `HourlyEstimatedCharge` en AWS CloudWatch me
   ![D1 Infraestructura inicio](evidencias/dashboards_dinamicos/d1_infra_inicio.gif)
 - **Dashboard 1 — Infraestructura (caída `76% → 0%`, Pool BD `85% → 100%`, Kafka Lag `> 2.5K`):**
   ![D1 Infraestructura SEV-1](evidencias/dashboards_dinamicos/d1_infra_sev1.gif)
-- **Dashboard 1 — Latencia p95 (`~8.88 s` en `/api/process` — ajusta a `9.08 s` en `/api/auth` si tu PNG muestra ese tooltip):**
+- **Dashboard 1 — Latencia p95 (`9.08 s` en `/api/auth`):**
   ![D1 Latencia p95](evidencias/dashboards_dinamicos/d1_latencia_p95.png)
 - **Dashboard 2 — Negocio (`ACTIVO` → `CAÍDA SEV-1`):**
   ![D2 Negocio SEV-1](evidencias/dashboards_dinamicos/d2_negocio_sev1.gif)
