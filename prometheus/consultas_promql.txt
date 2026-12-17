@@ -1,27 +1,51 @@
-# ============================================================================
-# CONSULTAS PROMQL OPTIMIZADAS - DETECCION DE FALLAS FINTECH (SLA 99.9%)
-# ============================================================================
+# ==============================================================================
+# Consultas PromQL — FastPay Latam (Sector 3: Fintech)
+# Entorno: AWS Academy Learner Lab (us-east-1) | scrape_interval: 5s
+# Archivo: prometheus/consultas_promql.txt
+# ==============================================================================
 
-# 1. Tasa de Disponibilidad HTTP (SLI vs SLA 99.9%)
-# Calcula el porcentaje de peticiones exitosas (no-5xx) en ventana movil de 1m.
-# Alerta critica si cae bajo 99.9% (incumplimiento directo de contrato Fintech).
+# ------------------------------------------------------------------------------
+# 1. Tasa de disponibilidad HTTP frente al SLA 99.9% (ventana movil [1m])
+# - Cuenta solo respuestas no-5xx (!~"5..") sobre el total de peticiones HTTP.
+# - Nota tecnica: HTTP 460 (error de negocio controlado en app.py) cuenta como
+#   "disponible" a nivel HTTP, pero NO como transaccion exitosa de negocio.
+# - Umbral SLA: >= 99.9% (verde) | < 99.9% (rojo).
+# ------------------------------------------------------------------------------
 (
   sum(rate(http_requests_total{status_code!~"5.."}[1m]))
   /
   sum(rate(http_requests_total[1m]))
 ) * 100
 
-# 2. Latencia Percentil 95 (p95) de Ejecucion de Ordenes por Endpoint
-# Usa histogram_quantile sobre buckets para aislar degradacion en /api/process
-# y /api/confirm antes de que generen timeouts masivos (umbral critico > 0.8s).
+# ------------------------------------------------------------------------------
+# 2. Latencia percentil 95 (p95) por endpoint
+# - Agrupa por bucket de histograma (le) y endpoint usando tasa sobre [1m].
+# - Umbral de degradacion SLO: > 0.8 s (en corrida SEV-1 /api/auth marco 9.08 s).
+# ------------------------------------------------------------------------------
 histogram_quantile(
   0.95,
   sum by (le, endpoint) (rate(http_request_duration_seconds_bucket[1m]))
 )
 
-# 3. Saturacion de Infraestructura y Cuello de Botella en Cola de Ordenes
-# Correlaciona el porcentaje de pool de conexiones BD activo con la tasa de
-# acumulacion de mensajes en Kafka (identifica bloqueo de motor de cruce).
+# ------------------------------------------------------------------------------
+# 3. Correlacion entre saturacion del Pool de BD y crecimiento de cola Kafka
+# - Usa deriv() en vez de rate() porque kafka_consumer_group_lag es un Gauge.
+# - Correccion tecnica: se agrega "on()" y max() en ambos lados para evitar
+#   fallo de emparejamiento de etiquetas entre una serie agregada (sin labels)
+#   y una serie cruda (con instance/job).
+# - Devuelve el valor maximo del Pool BD (%) solo cuando la cola Kafka esta
+#   creciendo activamente (derivada positiva en [1m]).
+# ------------------------------------------------------------------------------
 max(db_connection_pool_active)
-and
-rate(kafka_consumer_group_lag[1m]) > 0
+and on()
+(max(deriv(kafka_consumer_group_lag[1m])) > 0)
+
+# ------------------------------------------------------------------------------
+# 4. Perdida financiera estimada SEV-1 (modo Instant en Grafana)
+# - api_system_state proviene de Enum (prometheus_client), expuesto en Prometheus
+#   como series numericas tipo gauge (1 = activo, 0 = inactivo) con etiqueta de estado.
+# - Factor * 5: calibrado a scrape_interval: 5s (NO usar * 15).
+# - Factor * 17.5: tasa derivada del Post-Mortem ($43,050 / 2,460 s = $17.50/s).
+# - Evaluar con tipo Instant en Grafana sobre ventana [15m] (corrida 1: $5.60K).
+# ------------------------------------------------------------------------------
+sum_over_time(api_system_state{api_system_state="down"}[15m]) * 5 * 17.5
