@@ -372,3 +372,19 @@ Se consultó la métrica histórica `HourlyEstimatedCharge` en AWS CloudWatch me
 | **AWS SNS** | Tópico `fintech-sre-alerts` (etiquetas `FIN-003` / `Production`) | Suscripción confirmada | Correo `OK -> ALARM` recibido (`02:10:59 UTC`) | Datos personales y URL omitidos |
 
 **Nota de seguridad:** Las capturas, el video demostrativo y los registros de SNS publicados en el repositorio tienen redactados/omitidos el correo electrónico de destino, el ID de cuenta AWS y el enlace de desuscripción del tópico `fintech-sre-alerts`.
+### Evidencias Dinámicas (Dashboards y Alarma CloudWatch)
+
+> *Nota:* Los GIFs corresponden a una segunda corrida de demostración iniciada a las **23:54 hora local (02:54 UTC)** con `scrape_interval: 5s` (`$87.5 USD` por muestra), complementando el resumen cuantitativo de la primera corrida (`23:09`–`23:14`, pico de `23` errores `503` y pérdida acumulada de `$5.60K`).
+
+- **Dashboard 1 — Infraestructura (inicio: Pool BD `12% → 85%`):**
+  ![D1 Infraestructura inicio](evidencias/dashboards_dinamicos/d1_infra_inicio.gif)
+- **Dashboard 1 — Infraestructura (caída `76% → 0%`, Pool BD `85% → 100%`, Kafka Lag `> 2.5K`):**
+  ![D1 Infraestructura SEV-1](evidencias/dashboards_dinamicos/d1_infra_sev1.gif)
+- **Dashboard 1 — Latencia p95 (`~8.88 s` en `/api/process` — ajusta a `9.08 s` en `/api/auth` si tu PNG muestra ese tooltip):**
+  ![D1 Latencia p95](evidencias/dashboards_dinamicos/d1_latencia_p95.png)
+- **Dashboard 2 — Negocio (`ACTIVO` → `CAÍDA SEV-1`):**
+  ![D2 Negocio SEV-1](evidencias/dashboards_dinamicos/d2_negocio_sev1.gif)
+- **Dashboard 3 — FinOps (`Last 13 days`, escalada en vivo `$263 → $700`):**
+  ![D3 FinOps 13d](evidencias/dashboards_dinamicos/d3_finops_13d.gif)
+- **AWS CloudWatch — `Alarma-SEV1-Errores-Fintech` (`In alarm`):**
+  ![Alarma CloudWatch In alarm](evidencias/alarmas_sns/cloudwatch_alarma_in_alarm.png)
